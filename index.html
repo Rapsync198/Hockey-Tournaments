@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hockey Tournament Results</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1d2a22;--mute:#667269;--line:#dfe4dc;--hi:#e6f3ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1d2620;--ink:#e8efe9;--mute:#9aa89e;--line:#2c382f;--hi:#1f3327;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a16;--card:#1d2620;--ink:#e8efe9;--mute:#9aa89e;--line:#2c382f;--hi:#1f3327;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+.hd{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.hd img{width:64px;height:64px;border-radius:50%;flex:none}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.t,th.t{text-align:left}
+tr.lead td{background:var(--hi);font-weight:600}
+td.pts,tr.lead td.pts,th.pts{font-weight:800}th.pts{color:var(--ink)}
+.res{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}
+.res .h{text-align:right}.res .s{font-weight:700;font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}
+</style></head><body><main>
+<div class="hd"><img src="logo.jpg" alt="City of York Hockey Club logo" onerror="this.remove()"><h1>Tournament Results</h1></div>
+<p class="small">Results as of Sun 29 Nov 2026, 20:04.</p>
+<div id="app"></div>
+</main>
+<script>
+var DATA=[{"date": "2026-11-29", "id": "yjmvahz", "name": "U12 29 Nov", "results": [{"a": "Ben Rhydding", "as": 1, "h": "Doncaster", "hs": 1}, {"a": "Slazenger", "as": 0, "h": "Sheffield", "hs": 1}, {"a": "York", "as": 2, "h": "Ben Rhydding", "hs": 0}, {"a": "Slazenger", "as": 0, "h": "Doncaster", "hs": 3}, {"a": "York", "as": 5, "h": "Sheffield", "hs": 0}, {"a": "Slazenger", "as": 2, "h": "Ben Rhydding", "hs": 0}, {"a": "York", "as": 4, "h": "Doncaster", "hs": 0}, {"a": "Sheffield", "as": 1, "h": "Ben Rhydding", "hs": 0}, {"a": "York", "as": 0, "h": "Slazenger", "hs": 0}, {"a": "Sheffield", "as": 0, "h": "Doncaster", "hs": 1}], "teams": ["Doncaster", "Ben Rhydding", "Sheffield", "Slazenger", "York"]}];
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function table(t){
+  var rows={};t.teams.forEach(function(n){rows[n]={n:n,p:0,w:0,sd:0,z:0,l:0,gf:0,ga:0,pts:0}});
+  t.results.forEach(function(r){
+    var H=rows[r.h],A=rows[r.a];if(!H||!A)return;
+    H.p++;A.p++;H.gf+=r.hs;H.ga+=r.as;A.gf+=r.as;A.ga+=r.hs;
+    if(r.hs>r.as){H.w++;H.pts+=3;A.l++}
+    else if(r.hs<r.as){A.w++;A.pts+=3;H.l++}
+    else if(r.hs>0){H.sd++;A.sd++;H.pts+=2;A.pts+=2}
+    else{H.z++;A.z++;H.pts+=1;A.pts+=1}
+  });
+  return Object.keys(rows).map(function(k){return rows[k]}).sort(function(a,b){
+    return b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.n.localeCompare(b.n)});
+}
+var h="";
+DATA.forEach(function(t){
+  h+='<div class="card"><h2>'+esc(t.name)+' <span class="small">- '+esc(t.date)+' ('+t.results.length+'/10 played)</span></h2><div class="scroll"><table><tr><th>#</th><th class="t">Team</th><th>P</th><th>W</th><th title="Score draw">SD</th><th title="No-score draw">0D</th><th>L</th><th class="pts">Pts</th><th>GF</th><th>GA</th><th>GD</th></tr>';
+  table(t).forEach(function(r,i){
+    var gd=r.gf-r.ga;
+    h+='<tr'+(i===0&&r.p>0?' class="lead"':'')+'><td>'+(i+1)+'</td><td class="t">'+esc(r.n)+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.sd+'</td><td>'+r.z+'</td><td>'+r.l+'</td><td class="pts">'+r.pts+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td>'+(gd>0?'+':'')+gd+'</td></tr>';
+  });
+  h+='</table></div><p class="small">Win 3 - score draw 2 - 0-0 draw 1 - loss 0.</p>';
+  if(t.results.length){h+='<h2 style="margin-top:12px">Results</h2>';
+    t.results.forEach(function(r){h+='<div class="res"><span class="h">'+esc(r.h)+'</span><span class="s">'+r.hs+' - '+r.as+'</span><span>'+esc(r.a)+'</span></div>'})}
+  h+='</div>';
+});
+document.getElementById("app").innerHTML=h||'<p class="small">No tournaments yet.</p>';
+</script></body></html>
